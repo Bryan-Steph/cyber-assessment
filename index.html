@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ethical Hacking Assessment — Sir Cyberyan Steve</title>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg:       #060a06;
+      --surface:  #0d160d;
+      --card:     #111a11;
+      --green:    #00e676;
+      --green-lo: rgba(0,230,118,0.12);
+      --red:      #ff1744;
+      --red-lo:   rgba(255,23,68,0.12);
+      --amber:    #ffab00;
+      --text:     #c8e6c9;
+      --text-dim: #4a7c59;
+      --border:   #1b5e20;
+      --mono: 'Share Tech Mono', monospace;
+      --body: 'Rajdhani', sans-serif;
+      --head: 'Orbitron', monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--body);
+      font-size: 16px;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background: repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.07) 2px,rgba(0,0,0,.07) 4px);
+      pointer-events: none; z-index: 9999;
+    }
+
+    /* ── SCREENS ── */
+    .screen { display: none; min-height: 100vh; }
+    .screen.active { display: flex; }
+
+    /* ── MATRIX BG ── */
+    #matrixBg { position: fixed; inset: 0; overflow: hidden; z-index: 0; }
+    .mcol {
+      position: absolute; top: -100%;
+      font-family: var(--mono); font-size: 13px;
+      color: var(--green); opacity: 0.06;
+      animation: fall linear infinite;
+      white-space: pre; line-height: 1.4;
+    }
+    @keyframes fall { to { transform: translateY(200vh); } }
+
+    /* ══════════════════════════
+       LANDING
+    ══════════════════════════ */
+    #landing {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+    .lcard {
+      position: relative; z-index: 1;
+      max-width: 560px; width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--green);
+      padding: 44px 40px;
+      box-shadow: 0 0 48px rgba(0,230,118,0.08), inset 0 1px 0 rgba(0,230,118,0.04);
+    }
+    .l-pre {
+      font-family: var(--mono); font-size: 11px;
+      color: var(--green); letter-spacing: 3px;
+      text-transform: uppercase; margin-bottom: 6px;
+    }
+    .l-title {
+      font-family: var(--head);
+      font-size: clamp(20px,4vw,28px);
+      font-weight: 900; color: #fff;
+      line-height: 1.15; margin-bottom: 6px;
+    }
+    .l-title span { color: var(--green); }
+    .l-sub {
+      font-family: var(--mono); font-size: 12px;
+      color: var(--text-dim); margin-bottom: 28px;
+    }
+    .info-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 10px; margin-bottom: 28px;
+    }
+    .i-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 11px 14px;
+    }
+    .i-label {
+      font-family: var(--mono); font-size: 10px;
+      color: var(--text-dim); letter-spacing: 2px;
+      text-transform: uppercase; margin-bottom: 3px;
+    }
+    .i-val {
+      font-family: var(--head); font-size: 20px;
+      font-weight: 700; color: var(--green);
+    }
+    .f-label {
+      display: block; font-family: var(--mono);
+      font-size: 11px; color: var(--green);
+      letter-spacing: 2px; text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .f-input {
+      width: 100%; background: var(--card);
+      border: 1px solid var(--border);
+      border-bottom: 2px solid var(--green);
+      color: #fff; font-family: var(--mono);
+      font-size: 16px; padding: 11px 14px;
+      outline: none; margin-bottom: 20px;
+      transition: box-shadow .2s;
+    }
+    .f-input:focus { box-shadow: 0 0 14px rgba(0,230,118,.18); }
+    .f-input::placeholder { color: var(--text-dim); }
+    .rules {
+      background: var(--card);
+      border-left: 3px solid var(--amber);
+      padding: 13px 16px; margin-bottom: 26px;
+      font-size: 13px;
+    }
+    .rules-title {
+      font-family: var(--mono); font-size: 10px;
+      color: var(--amber); letter-spacing: 2px;
+      text-transform: uppercase; margin-bottom: 8px;
+    }
+    .rules ul { padding-left: 16px; color: #a5d6a7; }
+    .rules li { margin-bottom: 4px; }
+    .btn-start {
+      width: 100%; background: transparent;
+      border: 2px solid var(--green); color: var(--green);
+      font-family: var(--head); font-size: 13px; font-weight: 700;
+      letter-spacing: 3px; padding: 15px;
+      cursor: pointer; text-transform: uppercase;
+      transition: background .2s, color .2s, box-shadow .2s;
+    }
+    .btn-start:hover:not(:disabled) {
+      background: var(--green); color: var(--bg);
+      box-shadow: 0 0 24px rgba(0,230,118,.4);
+    }
+    .btn-start:disabled { opacity: .35; cursor: not-allowed; }
+    .l-sig {
+      position: relative; z-index: 1;
+      margin-top: 18px; text-align: center;
+      font-family: var(--mono); font-size: 11px;
+      color: var(--text-dim); letter-spacing: 1px;
+    }
+    .topic-pills {
+      font-family: var(--mono); font-size: 10px;
+      color: var(--text-dim); line-height: 1.8;
+      margin-top: 20px; padding-top: 20px;
+      border-top: 1px solid var(--border);
+      text-align: center; letter-spacing: 1px;
+    }
+
+    /* ══════════════════════════
+       QUIZ
+    ══════════════════════════ */
+    #quiz { flex-direction: column; }
+
+    .qheader {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex; align-items: center;
+      justify-content: space-between; gap: 16px;
+    }
+    .qh-left {
+      font-family: var(--head); font-size: 12px;
+      font-weight: 700; color: var(--green);
+      letter-spacing: 1px; line-height: 1.4;
+    }
+    .qh-left small {
+      display: block; font-weight: 400;
+      font-size: 11px; color: var(--text-dim);
+      font-family: var(--mono); letter-spacing: 0;
+    }
+    .timer-wrap {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--card); border: 1px solid var(--border);
+      padding: 7px 18px;
+    }
+    .timer-lbl {
+      font-family: var(--mono); font-size: 10px;
+      color: var(--text-dim); letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    #timerVal {
+      font-family: var(--head); font-size: 22px;
+      font-weight: 700; color: var(--green);
+      min-width: 80px; text-align: center;
+      transition: color .3s;
+    }
+    #timerVal.warn { color: var(--amber); }
+    #timerVal.crit { color: var(--red); animation: blink .7s step-end infinite; }
+    @keyframes blink { 50% { opacity: .3; } }
+
+    .pbar-outer { height: 3px; background: var(--card); }
+    .pbar-inner {
+      height: 100%; background: var(--green);
+      transition: width 1s linear, background .5s;
+    }
+
+    .qbody {
+      flex: 1;
+      max-width: 860px; margin: 0 auto;
+      width: 100%; padding: 28px 20px 90px;
+    }
+
+    .sec-div {
+      margin: 36px 0 20px;
+      padding: 9px 14px;
+      background: var(--card);
+      border-left: 3px solid var(--green);
+      font-family: var(--head); font-size: 10px;
+      font-weight: 700; color: var(--green);
+      letter-spacing: 3px; text-transform: uppercase;
+    }
+
+    .qcard {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+      position: relative;
+      transition: border-color .2s;
+    }
+    .qcard.done { border-color: rgba(0,230,118,.38); }
+
+    .qnum {
+      position: absolute; top: 0; right: 0;
+      background: var(--card);
+      border-left: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono); font-size: 10px;
+      color: var(--text-dim); padding: 4px 9px;
+      letter-spacing: 1px;
+    }
+    .qbodyc { padding: 22px 22px 0; }
+    .qtags {
+      display: flex; gap: 7px;
+      margin-bottom: 10px; flex-wrap: wrap;
+    }
+    .qtag {
+      font-family: var(--mono); font-size: 10px;
+      padding: 2px 7px; letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .qtag-t {
+      background: var(--green-lo);
+      border: 1px solid rgba(0,230,118,.3);
+      color: var(--green);
+    }
+    .qtag-m {
+      background: rgba(255,171,0,.1);
+      border: 1px solid rgba(255,171,0,.5);
+      color: var(--amber);
+    }
+    .qtext {
+      font-size: 16px; font-weight: 600;
+      color: #e8f5e9; line-height: 1.6;
+    }
+    .qhint {
+      font-family: var(--mono); font-size: 11px;
+      color: var(--amber); margin-top: 6px;
+    }
+    .opts { list-style: none; padding: 14px 0; }
+    .opt {
+      display: flex; align-items: flex-start;
+      gap: 12px; padding: 9px 22px;
+      cursor: pointer;
+      transition: background .12s;
+      border-top: 1px solid transparent;
+    }
+    .opt:hover { background: rgba(0,230,118,.04); }
+    .opt input[type=radio],
+    .opt input[type=checkbox] {
+      margin-top: 3px; width: 15px; height: 15px;
+      accent-color: var(--green);
+      flex-shrink: 0; cursor: pointer;
+    }
+    .opt-letter {
+      font-family: var(--mono); font-size: 12px;
+      color: var(--green); font-weight: 700;
+      min-width: 18px; margin-top: 2px;
+    }
+    .opt-text { font-size: 15px; color: var(--text); line-height: 1.5; }
+
+    .qfooter {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex; align-items: center;
+      justify-content: space-between; z-index: 100;
+    }
+    .ans-count {
+      font-family: var(--mono); font-size: 13px;
+      color: var(--text-dim);
+    }
+    .ans-count span { color: var(--green); font-weight: 700; }
+    .btn-sub {
+      background: transparent;
+      border: 2px solid var(--green); color: var(--green);
+      font-family: var(--head); font-size: 11px;
+      font-weight: 700; letter-spacing: 2px;
+      padding: 9px 26px; cursor: pointer;
+      text-transform: uppercase;
+      transition: background .2s, color .2s, box-shadow .2s;
+    }
+    .btn-sub:hover {
+      background: var(--green); color: var(--bg);
+      box-shadow: 0 0 16px rgba(0,230,118,.3);
+    }
+
+    /* ══════════════════════════
+       RESULTS
+    ══════════════════════════ */
+    #results {
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 20px 80px;
+    }
+    .r-inner { max-width: 760px; width: 100%; }
+    .r-header { text-align: center; margin-bottom: 36px; }
+    .r-pre {
+      font-family: var(--mono); font-size: 11px;
+      color: var(--text-dim); letter-spacing: 3px;
+      text-transform: uppercase; margin-bottom: 14px;
+    }
+    .verdict {
+      font-family: var(--head);
+      font-size: clamp(28px,6vw,52px);
+      font-weight: 900; letter-spacing: 5px;
+    }
+    .verdict.pass { color: var(--green); text-shadow: 0 0 36px rgba(0,230,118,.5); }
+    .verdict.fail { color: var(--red);   text-shadow: 0 0 36px rgba(255,23,68,.5); }
+    .r-name {
+      font-family: var(--mono); font-size: 13px;
+      color: var(--text-dim); margin-top: 6px;
+    }
+    .score-row {
+      display: flex; align-items: center;
+      justify-content: center; gap: 32px;
+      margin: 28px 0; flex-wrap: wrap;
+    }
+    .ring-wrap { position: relative; width: 160px; height: 160px; }
+    .sring { width: 160px; height: 160px; transform: rotate(-90deg); }
+    .sr-bg { fill: none; stroke: var(--card); stroke-width: 8; }
+    .sr-fg {
+      fill: none; stroke-width: 8; stroke-linecap: round;
+      transition: stroke-dashoffset 1.4s cubic-bezier(.4,0,.2,1);
+    }
+    .sr-fg.pass { stroke: var(--green); filter: drop-shadow(0 0 6px var(--green)); }
+    .sr-fg.fail { stroke: var(--red);   filter: drop-shadow(0 0 6px var(--red)); }
+    .ring-center {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+    .ring-num {
+      font-family: var(--head); font-size: 34px;
+      font-weight: 900; line-height: 1;
+    }
+    .ring-num.pass { color: var(--green); }
+    .ring-num.fail { color: var(--red); }
+    .ring-denom { font-family: var(--mono); font-size: 12px; color: var(--text-dim); }
+
+    .stats-col { display: flex; flex-direction: column; gap: 11px; }
+    .stat-r { display: flex; align-items: center; gap: 14px; }
+    .stat-lbl {
+      font-family: var(--mono); font-size: 11px;
+      color: var(--text-dim); letter-spacing: 1px;
+      text-transform: uppercase; min-width: 100px;
+    }
+    .stat-v { font-family: var(--head); font-size: 20px; font-weight: 700; }
+    .sv-pass { color: var(--green); }
+    .sv-fail { color: var(--red); }
+    .sv-neu  { color: var(--text); }
+
+    .download-section {
+      margin-top: 24px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--green);
+      padding: 18px 20px;
+      display: flex; align-items: center;
+      justify-content: space-between;
+      gap: 16px; flex-wrap: wrap;
+    }
+    .dl-prompt { display: flex; align-items: center; gap: 14px; flex: 1; }
+    .dl-icon { font-size: 26px; line-height: 1; }
+    .dl-title {
+      font-family: var(--head); font-size: 13px;
+      font-weight: 700; color: #fff; letter-spacing: 1px;
+    }
+    .dl-sub {
+      font-family: var(--mono); font-size: 11px;
+      color: var(--text-dim); margin-top: 3px;
+    }
+    .btn-dl {
+      background: var(--green); border: none; color: var(--bg);
+      font-family: var(--head); font-size: 11px; font-weight: 700;
+      letter-spacing: 2px; padding: 12px 22px; cursor: pointer;
+      text-transform: uppercase; white-space: nowrap;
+      transition: box-shadow .2s, opacity .2s;
+    }
+    .btn-dl:hover { box-shadow: 0 0 20px rgba(0,230,118,.45); }
+    .btn-dl:disabled { opacity: .4; cursor: not-allowed; }
+    .dl-note {
+      width: 100%; font-family: var(--mono); font-size: 11px;
+      color: var(--text-dim); margin-top: 4px; min-height: 16px;
+    }
+    .dl-note.ok  { color: var(--green); }
+    .dl-note.err { color: var(--red); }
+
+    .review-sec { margin-top: 36px; }
+    .review-title {
+      font-family: var(--head); font-size: 12px; font-weight: 700;
+      letter-spacing: 3px; color: var(--green);
+      text-transform: uppercase; margin-bottom: 18px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .rev-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px,1fr));
+      gap: 10px;
+    }
+    .rev-item {
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 12px 14px; display: flex;
+      align-items: flex-start; gap: 10px;
+    }
+    .rev-item.ok  { border-left: 3px solid var(--green); }
+    .rev-item.bad { border-left: 3px solid var(--red); }
+    .rev-icon { font-size: 15px; margin-top: 2px; }
+    .rev-q {
+      font-family: var(--mono); font-size: 12px;
+      color: var(--text); font-weight: 700;
+    }
+    .rev-topic { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+    /* ── MODAL ── */
+    .modal-ov {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.85); z-index: 9998;
+      align-items: center; justify-content: center;
+    }
+    .modal-ov.on { display: flex; }
+    .mbox {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--red);
+      max-width: 440px; width: 90%;
+      padding: 30px; text-align: center;
+    }
+    .m-title {
+      font-family: var(--head); font-size: 17px;
+      font-weight: 700; color: var(--red);
+      margin-bottom: 12px; letter-spacing: 2px;
+    }
+    .m-text { color: var(--text); font-size: 15px; margin-bottom: 22px; line-height: 1.6; }
+    .m-btns { display: flex; gap: 12px; justify-content: center; }
+    .btn-cancel {
+      background: transparent; border: 1px solid var(--text-dim);
+      color: var(--text-dim); font-family: var(--head); font-size: 11px;
+      font-weight: 700; letter-spacing: 2px; padding: 9px 22px;
+      cursor: pointer; text-transform: uppercase; transition: color .2s, border-color .2s;
+    }
+    .btn-cancel:hover { color: var(--text); border-color: var(--text); }
+    .btn-go {
+      background: var(--red); border: 2px solid var(--red); color: #fff;
+      font-family: var(--head); font-size: 11px; font-weight: 700;
+      letter-spacing: 2px; padding: 9px 22px; cursor: pointer;
+      text-transform: uppercase; transition: box-shadow .2s;
+    }
+    .btn-go:hover { box-shadow: 0 0 18px rgba(255,23,68,.4); }
+  </style>
+</head>
+<body>
+
+<div id="matrixBg"></div>
+
+<!-- ══════════════════════════════════════
+     LANDING
+══════════════════════════════════════ -->
+<div class="screen active" id="landing">
+  <div class="lcard">
+    <div class="l-pre">&gt; assessment_module_v1.0</div>
+    <div class="l-title">ETHICAL HACKING<br><span>MIDTERM EXAM</span></div>
+    <div class="l-sub">// Instructor: Sir Cyberyan Steve</div>
+
+    <div class="info-grid">
+      <div class="i-box"><div class="i-label">Questions</div><div class="i-val">50</div></div>
+      <div class="i-box"><div class="i-label">Time Limit</div><div class="i-val">55:00</div></div>
+      <div class="i-box"><div class="i-label">Pass Mark</div><div class="i-val">60%</div></div>
+      <div class="i-box"><div class="i-label">Format</div><div class="i-val">MCQ</div></div>
+    </div>
+
+    <label class="f-label" for="sname">&gt; Enter your full name to begin</label>
+    <input class="f-input" type="text" id="sname" placeholder="e.g. Jane Doe" autocomplete="off">
+
+    <div class="rules">
+      <div class="rules-title">// Instructions</div>
+      <ul>
+        <li>Timer starts the moment you click START — it will not pause.</li>
+        <li>Questions tagged <span style="color:var(--amber)">[ MULTI-SELECT ]</span> require all correct options.</li>
+        <li>The exam <strong>auto-submits</strong> when the timer reaches 00:00.</li>
+        <li>Do not refresh or navigate away — all progress will be lost.</li>
+        <li>Your results are automatically sent to your instructor upon submission.</li>
+      </ul>
+    </div>
+
+    <button class="btn-start" id="btnStart" disabled onclick="startExam()">&gt; INITIATE ASSESSMENT &lt;</button>
+
+    <div class="topic-pills">
+      CIA Triad · Ethical Hacking Concepts · Hacker Types · Legal Boundaries<br>
+      Information Security Controls · Risk Management · GDPR · Footprinting<br>
+      Google Dorking · OSINT · WHOIS · DNS Records · Network Scanning<br>
+      TCP Flags · Three-Way Handshake · Nmap · Enumeration · Vulnerability Management
+    </div>
+  </div>
+  <div class="l-sig">designed by Sir Cyberyan Steve &nbsp;|&nbsp; ethical hacking programme</div>
+</div>
+
+<!-- ══════════════════════════════════════
+     QUIZ
+══════════════════════════════════════ -->
+<div class="screen" id="quiz">
+  <div class="qheader">
+    <div class="qh-left">
+      ETHICAL HACKING ASSESSMENT
+      <small id="nameDisplay"></small>
+    </div>
+    <div class="timer-wrap">
+      <span class="timer-lbl">TIME</span>
+      <span id="timerVal">55:00</span>
+    </div>
+  </div>
+  <div class="pbar-outer"><div class="pbar-inner" id="pbar" style="width:100%"></div></div>
+
+  <div class="qbody" id="qbody"></div>
+
+  <div class="qfooter">
+    <div class="ans-count">Answered: <span id="aCount">0</span> / 50</div>
+    <button class="btn-sub" onclick="confirmSub()">&gt; SUBMIT EXAM</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     RESULTS
+══════════════════════════════════════ -->
+<div class="screen" id="results">
+  <div class="r-inner">
+    <div class="r-header">
+      <div class="r-pre">// assessment complete</div>
+      <div class="verdict" id="verdictEl">—</div>
+      <div class="r-name" id="rname"></div>
+    </div>
+
+    <div class="score-row">
+      <div class="ring-wrap">
+        <svg class="sring" viewBox="0 0 160 160">
+          <circle class="sr-bg" cx="80" cy="80" r="70"/>
+          <circle class="sr-fg" id="ringFg" cx="80" cy="80" r="70"
+            stroke-dasharray="439.82" stroke-dashoffset="439.82"/>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-num" id="ringNum">0</div>
+          <div class="ring-denom">out of 50</div>
+        </div>
+      </div>
+      <div class="stats-col">
+        <div class="stat-r"><span class="stat-lbl">Percentage</span><span class="stat-v" id="sPct">0%</span></div>
+        <div class="stat-r"><span class="stat-lbl">Correct</span><span class="stat-v sv-pass" id="sOk">0</span></div>
+        <div class="stat-r"><span class="stat-lbl">Incorrect</span><span class="stat-v sv-fail" id="sBad">0</span></div>
+        <div class="stat-r"><span class="stat-lbl">Unanswered</span><span class="stat-v sv-neu" id="sSkip">0</span></div>
+        <div class="stat-r"><span class="stat-lbl">Time Used</span><span class="stat-v sv-neu" id="sTime">—</span></div>
+      </div>
+    </div>
+
+    <div class="download-section" id="downloadSection">
+      <div class="dl-prompt">
+        <span class="dl-icon">📄</span>
+        <div class="dl-text">
+          <div class="dl-title">Download Your Result Report</div>
+          <div class="dl-sub">Save your analytics as a PDF and send it to your instructor.</div>
+        </div>
+      </div>
+      <button class="btn-dl" id="btnDl" onclick="downloadPDF()">⬇ DOWNLOAD REPORT PDF</button>
+      <div class="dl-note" id="dlNote"></div>
+    </div>
+
+    <div class="review-sec">
+      <div class="review-title">&gt; Question Review</div>
+      <div class="rev-grid" id="revGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-ov" id="modal">
+  <div class="mbox">
+    <div class="m-title">⚠ CONFIRM SUBMISSION</div>
+    <div class="m-text" id="mtext">Are you sure?</div>
+    <div class="m-btns">
+      <button class="btn-cancel" onclick="closeModal()">CANCEL</button>
+      <button class="btn-go" onclick="doSubmit()">SUBMIT NOW</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════
+   CONFIGURATION
+════════════════════════════ */
+const INSTRUCTOR_NAME = "Sir Cyberyan Steve";
+
+/* ════════════════════════════
+   ANSWER KEY (obfuscated)
+════════════════════════════ */
+const AK = JSON.parse(atob(
+  "eyIxIjoiQSIsIjIiOiJDIiwiMyI6IkQiLCI0IjoiQiIsIjUiOiJDIiwiNiI6IkMiLCI3Ijoi" +
+  "QyIsIjgiOiJEIiwiOSI6IkMiLCIxMCI6IkIiLCIxMSI6IkIiLCIxMiI6IkIiLCIxMyI6IkMi" +
+  "LCIxNCI6IkMiLCIxNSI6IkIiLCIxNiI6IkMiLCIxNyI6IkQiLCIxOCI6IkMiLCIxOSI6IkMi" +
+  "LCIyMCI6IkIiLCIyMSI6IkMiLCIyMiI6IkMiLCIyMyI6IkMiLCIyNCI6IkIiLCIyNSI6IkMi" +
+  "LCIyNiI6IkQiLCIyNyI6IkIiLCIyOCI6IkIiLCIyOSI6IkQiLCIzMCI6IkIiLCIzMSI6IkIi" +
+  "LCIzMiI6IkIiLCIzMyI6IkMiLCIzNCI6IkMiLCIzNSI6IkIiLCIzNiI6IkMiLCIzNyI6IkIi" +
+  "LCIzOCI6IkQiLCIzOSI6IkIiLCI0MCI6WyJBIiwiQiIsIkMiXSwiNDEiOiJCIiwiNDIiOiJC" +
+  "IiwiNDMiOiJDIiwiNDQiOiJEIiwiNDUiOiJDIiwiNDYiOlsiQSIsIkIiLCJEIl0sIjQ3Ijpb" +
+  "IkEiLCJCIiwiRCJdLCI0OCI6IkIiLCI0OSI6IkMiLCI1MCI6IkMifQ=="
+));
+
+/* ════════════════════════════
+   QUESTIONS
+════════════════════════════ */
+const QS = [
+  /* ── SECTION 1: CIA Triad & Ethical Hacking Foundations ── */
+  { id:1, sec:"CIA Triad & Ethical Hacking Foundations", topic:"CIA Triad", diff:"easy", type:"single",
+    text:"Which of the following correctly identifies the three components of the CIA Triad in information security?",
+    opts:[
+      {l:"A", t:"Confidentiality, Integrity, Availability"},
+      {l:"B", t:"Compliance, Intrusion-detection, Authentication"},
+      {l:"C", t:"Cryptography, Integrity, Authorization"},
+      {l:"D", t:"Confidentiality, Intrusion-prevention, Accessibility"}
+    ]},
+  { id:2, sec:null, topic:"Types of Hackers", diff:"medium", type:"single",
+    text:"A security researcher discovers a critical vulnerability in a bank's online portal, does not exploit it, and instead submits a formal disclosure report to the bank's security team. This individual is best classified as:",
+    opts:[
+      {l:"A", t:"A black hat hacker who chose not to exploit the vulnerability"},
+      {l:"B", t:"A gray hat hacker operating outside authorized boundaries"},
+      {l:"C", t:"A white hat hacker performing responsible vulnerability disclosure"},
+      {l:"D", t:"A hacktivist using security research to advance a cause"}
+    ]},
+  { id:3, sec:null, topic:"Types of Hackers", diff:"medium", type:"single",
+    text:"An individual breaks into a company's network without authorization, discovers a vulnerability but causes no damage, then contacts the company demanding payment to reveal the details. This behavior most accurately describes:",
+    opts:[
+      {l:"A", t:"White hat hacking with an unconventional disclosure method"},
+      {l:"B", t:"Hacktivism motivated by financial inequality"},
+      {l:"C", t:"Cyber terrorism targeting a financial institution"},
+      {l:"D", t:"Gray hat hacking — unauthorized access causing no damage, but seeking compensation"}
+    ]},
+  { id:4, sec:null, topic:"Legal Boundaries", diff:"hard", type:"single",
+    text:"A penetration tester conducts a full network assessment and discovers a critical vulnerability. However, no formal written authorization agreement was signed before testing began. What is the PRIMARY legal concern?",
+    opts:[
+      {l:"A", t:"The tester violated the CIA triad by accessing the system without permission"},
+      {l:"B", t:"The tester may be legally liable for unauthorized computer access, regardless of good intentions"},
+      {l:"C", t:"The organization bears sole responsibility since they did not stop the tester"},
+      {l:"D", t:"Only passive reconnaissance is legally permitted without a written agreement"}
+    ]},
+  { id:5, sec:null, topic:"Types of Hackers", diff:"easy", type:"single",
+    text:"Which category of hacker is primarily driven by political or ideological beliefs, using hacking as a form of digital protest?",
+    opts:[
+      {l:"A", t:"Script kiddie"},
+      {l:"B", t:"Black hat hacker"},
+      {l:"C", t:"Hacktivist"},
+      {l:"D", t:"Cyber terrorist"}
+    ]},
+
+  /* ── SECTION 2: Information Security & Controls ── */
+  { id:6, sec:"Information Security & Controls", topic:"Information Security", diff:"easy", type:"single",
+    text:"Which definition most accurately describes Information Security?",
+    opts:[
+      {l:"A", t:"The deployment of firewalls and antivirus software to block external network attacks"},
+      {l:"B", t:"The exclusive protection of digital financial records in banking and government systems"},
+      {l:"C", t:"The practice of protecting information and information systems from unauthorized access, use, disclosure, disruption, modification, or destruction to ensure confidentiality, integrity, and availability"},
+      {l:"D", t:"The management of user authentication credentials and access control lists across a network"}
+    ]},
+  { id:7, sec:null, topic:"Security Controls", diff:"medium", type:"single",
+    text:"A company mandates that all employees complete annual cybersecurity awareness training and sign an acceptable use policy. These are examples of:",
+    opts:[
+      {l:"A", t:"Physical security controls"},
+      {l:"B", t:"Technical security controls"},
+      {l:"C", t:"Administrative security controls"},
+      {l:"D", t:"Detective security controls"}
+    ]},
+  { id:8, sec:null, topic:"Security Controls", diff:"medium", type:"single",
+    text:"An organization deploys multi-factor authentication, firewalls, data encryption, and an intrusion detection system across its infrastructure. These fall under which security control category?",
+    opts:[
+      {l:"A", t:"Administrative controls"},
+      {l:"B", t:"Physical controls"},
+      {l:"C", t:"Compliance controls"},
+      {l:"D", t:"Technical controls"}
+    ]},
+  { id:9, sec:null, topic:"Risk Management", diff:"hard", type:"single",
+    text:"A system faces a high-probability threat and is highly vulnerable, but the potential damage from a successful attack is negligible. Using Risk = Threat × Vulnerability × Impact, what can be concluded about the overall risk level?",
+    opts:[
+      {l:"A", t:"Overall risk is automatically HIGH because both threat and vulnerability are elevated"},
+      {l:"B", t:"Overall risk is ZERO because only impact determines meaningful risk"},
+      {l:"C", t:"Overall risk remains LOW despite the elevated threat and vulnerability, because all three factors collectively determine the risk value"},
+      {l:"D", t:"The formula cannot be applied when threat and vulnerability values differ from impact"}
+    ]},
+  { id:10, sec:null, topic:"Risk Formula", diff:"medium", type:"single",
+    text:"Which equation correctly represents the relationship between risk components as covered in class?",
+    opts:[
+      {l:"A", t:"Risk = Threat + Vulnerability + Impact"},
+      {l:"B", t:"Risk = Threat × Vulnerability × Impact"},
+      {l:"C", t:"Risk = Impact ÷ (Threat × Vulnerability)"},
+      {l:"D", t:"Risk = (Threat + Impact) × Vulnerability"}
+    ]},
+  { id:11, sec:null, topic:"Physical Controls", diff:"easy", type:"single",
+    text:"Which of the following is correctly classified as a physical security control?",
+    opts:[
+      {l:"A", t:"AES-256 encryption applied to data at rest on company servers"},
+      {l:"B", t:"Security guards, surveillance cameras, and restricted access to server rooms"},
+      {l:"C", t:"Role-based access control (RBAC) enforced by an Active Directory policy"},
+      {l:"D", t:"A network intrusion prevention system (IPS) appliance on the perimeter"}
+    ]},
+  { id:12, sec:null, topic:"Laws & Standards", diff:"medium", type:"single",
+    text:"The General Data Protection Regulation (GDPR) is primarily concerned with:",
+    opts:[
+      {l:"A", t:"Establishing minimum security standards for payment card transactions worldwide"},
+      {l:"B", t:"The protection and privacy of personal data belonging to individuals within the European Union"},
+      {l:"C", t:"Defining mandatory encryption standards for government and military communications"},
+      {l:"D", t:"Regulating cybersecurity practices specifically in critical infrastructure sectors"}
+    ]},
+  { id:13, sec:null, topic:"Security Controls — Scenario", diff:"hard", type:"single",
+    text:"SCENARIO: An organization installs biometric entry scanners, badge-activated doors, and 24/7 CCTV in its server room. Despite this, an attacker gains entry by following closely behind an authorized employee without swiping a badge. Which control category has FAILED?",
+    opts:[
+      {l:"A", t:"Technical controls — the biometric scanner did not flag the unauthorized entry"},
+      {l:"B", t:"Administrative controls — staff lacked proper tailgating-prevention policy training"},
+      {l:"C", t:"Physical controls — the physical barriers did not prevent unauthorized physical access"},
+      {l:"D", t:"Detective controls — the CCTV system did not generate a real-time alert"}
+    ]},
+
+  /* ── SECTION 3: Footprinting & Reconnaissance ── */
+  { id:14, sec:"Footprinting & Reconnaissance", topic:"Footprinting Concepts", diff:"easy", type:"single",
+    text:"In the context of ethical hacking, footprinting (reconnaissance) is best described as:",
+    opts:[
+      {l:"A", t:"The exploitation phase where vulnerabilities are actively leveraged to gain system access"},
+      {l:"B", t:"The technique of capturing and analyzing network packets to harvest credentials"},
+      {l:"C", t:"The preparatory phase in which an attacker gathers as much information as possible about a target before launching an attack"},
+      {l:"D", t:"The process of scanning all ports on a target to identify which services are running"}
+    ]},
+  { id:15, sec:null, topic:"Passive Footprinting", diff:"medium", type:"single",
+    text:"An attacker reviews a company's LinkedIn page, analyzes their job postings to understand their technology stack, and searches for employee names on Google — all without ever touching the target's systems. This is an example of:",
+    opts:[
+      {l:"A", t:"Active footprinting through indirect social engineering"},
+      {l:"B", t:"Passive footprinting using open-source intelligence (OSINT) techniques"},
+      {l:"C", t:"Service enumeration and user account discovery"},
+      {l:"D", t:"Network scanning and live host identification"}
+    ]},
+  { id:16, sec:null, topic:"Active Footprinting", diff:"medium", type:"single",
+    text:"Which of the following activities is specifically associated with ACTIVE footprinting?",
+    opts:[
+      {l:"A", t:"Reviewing cached versions of a target's website on archive.org"},
+      {l:"B", t:"Searching LinkedIn and social media for employee role information"},
+      {l:"C", t:"Performing DNS interrogation, port scanning, and direct network probing against the target"},
+      {l:"D", t:"Reading the target company's publicly available annual reports"}
+    ]},
+  { id:17, sec:null, topic:"Passive vs Active — Scenario", diff:"hard", type:"single",
+    text:"SCENARIO: An ethical hacker needs to gather intelligence on a target organization without triggering IDS alerts or leaving any traces in server access logs. Which approach is MOST appropriate?",
+    opts:[
+      {l:"A", t:"Active footprinting — perform a DNS zone transfer to map internal infrastructure"},
+      {l:"B", t:"Use Nmap with SYN stealth scanning flags to minimize IDS signatures"},
+      {l:"C", t:"Perform SNMP community string extraction to enumerate network device configurations"},
+      {l:"D", t:"Passive footprinting — analyze only publicly available information without sending any traffic to the target"}
+    ]},
+  { id:18, sec:null, topic:"SOCMINT Tools", diff:"medium", type:"single",
+    text:"During SOCMINT gathering, an attacker executes: theHarvester -d targetcorp.com -l 200 -b linkedin. What is the primary purpose of this command?",
+    opts:[
+      {l:"A", t:"Performing a full network port scan against targetcorp.com's servers"},
+      {l:"B", t:"Conducting a DNS zone transfer to extract internal hostnames"},
+      {l:"C", t:"Enumerating employee names, job titles, and email addresses from LinkedIn for the target domain"},
+      {l:"D", t:"Brute-forcing LinkedIn credentials associated with the target organization"}
+    ]},
+  { id:19, sec:null, topic:"OSINT Tools", diff:"medium", type:"single",
+    text:"An ethical hacker uses https://archive.org to investigate a target organization. What category of information can primarily be retrieved using this resource?",
+    opts:[
+      {l:"A", t:"The target's live employee session tokens and authentication cookies"},
+      {l:"B", t:"Real-time network packet captures and firewall configuration logs"},
+      {l:"C", t:"Archived and historical versions of the target's website, including previously deleted pages and files"},
+      {l:"D", t:"Internal DNS zone records and private IP allocation tables"}
+    ]},
+
+  /* ── SECTION 4: Google Dorking & Advanced Search ── */
+  { id:20, sec:"Google Dorking & Advanced Search", topic:"Google Operators", diff:"medium", type:"single",
+    text:"You want to find all pages hosted on example.com that contain the phrase 'admin login' in the body text. Which Google dork correctly achieves this?",
+    opts:[
+      {l:"A", t:'site:example.com intitle:"admin login"'},
+      {l:"B", t:'intext:"admin login" site:example.com'},
+      {l:"C", t:'allinurl:example.com "admin login"'},
+      {l:"D", t:'link:example.com intext:"admin login"'}
+    ]},
+  { id:21, sec:null, topic:"Google Operators", diff:"hard", type:"single",
+    text:"A penetration tester wants Google to return only pages where BOTH the words 'vpn' and 'password' appear in the page title. Which search query is correct?",
+    opts:[
+      {l:"A", t:"intitle:vpn intitle:password"},
+      {l:"B", t:'intext:"vpn password"'},
+      {l:"C", t:"allintitle:vpn password"},
+      {l:"D", t:"site:vpn inurl:password"}
+    ]},
+  { id:22, sec:null, topic:"GHDB", diff:"medium", type:"single",
+    text:"The Google Hacking Database (GHDB) is a repository of pre-built Google dork queries used to find sensitive information. It is maintained by:",
+    opts:[
+      {l:"A", t:"Google's internal trust and safety team as a free public resource"},
+      {l:"B", t:"The NSA for use by authorized government penetration testers"},
+      {l:"C", t:"Exploit-DB, as a publicly searchable database of Google dork queries for security research"},
+      {l:"D", t:"OWASP, as a component of their web application security testing guide"}
+    ]},
+  { id:23, sec:null, topic:"Google Operators", diff:"easy", type:"single",
+    text:"What is the correct syntax format for using advanced Google search operators?",
+    opts:[
+      {l:"A", t:"operator = search_term (with an equals sign and spaces)"},
+      {l:"B", t:"operator(search_term) in parentheses"},
+      {l:"C", t:"operator:search_term — no space between the operator and the search term"},
+      {l:"D", t:'"operator" search_term — operator enclosed in quotes followed by the term'}
+    ]},
+  { id:24, sec:null, topic:"Google Dorking — Scenario", diff:"hard", type:"single",
+    text:"SCENARIO: During a penetration test, you find a public forum post by a company's IT admin stating: 'We're running Cisco ASA 5505 with firmware 8.4(2) — anyone else having issues with split tunneling?' Why is this information particularly valuable to an attacker?",
+    opts:[
+      {l:"A", t:"It allows direct exploitation of the firewall without any further reconnaissance steps"},
+      {l:"B", t:"It reveals the exact firmware version, enabling targeted research into known CVEs and public exploits for that specific configuration"},
+      {l:"C", t:"It provides the admin's login credentials, enabling immediate firewall access"},
+      {l:"D", t:"It automatically triggers a DNS zone transfer against the organization's nameservers"}
+    ]},
+
+  /* ── SECTION 5: DNS, WHOIS & Network Footprinting ── */
+  { id:25, sec:"DNS, WHOIS & Network Footprinting", topic:"DNS Records", diff:"easy", type:"single",
+    text:"Which DNS record type resolves a domain name to its corresponding IPv4 address?",
+    opts:[
+      {l:"A", t:"NS record (Name Server)"},
+      {l:"B", t:"MX record (Mail Exchange)"},
+      {l:"C", t:"A record (Address)"},
+      {l:"D", t:"CNAME record (Canonical Name)"}
+    ]},
+  { id:26, sec:null, topic:"DNS Records", diff:"medium", type:"single",
+    text:"A penetration tester wants to identify which servers handle incoming email for a target organization's domain. Which DNS record type should they query?",
+    opts:[
+      {l:"A", t:"TXT record"},
+      {l:"B", t:"NS record"},
+      {l:"C", t:"A record"},
+      {l:"D", t:"MX record"}
+    ]},
+  { id:27, sec:null, topic:"DNS Process", diff:"medium", type:"single",
+    text:"When a user types 'www.google.com' into their browser and presses Enter, the DNS resolution process serves what fundamental purpose?",
+    opts:[
+      {l:"A", t:"It performs a WHOIS lookup to verify the domain is currently registered and active"},
+      {l:"B", t:"It translates the human-readable domain name into a numeric IP address so the browser can establish a network connection to the correct server"},
+      {l:"C", t:"It queries MX records to determine which server will handle the web request"},
+      {l:"D", t:"It establishes an encrypted TLS tunnel directly between the browser and Google's DNS resolver"}
+    ]},
+  { id:28, sec:null, topic:"DNS Zone Transfer", diff:"hard", type:"single",
+    text:"An attacker runs 'dig axfr @ns1.targetcorp.com targetcorp.com' and receives a complete dump of all internal hostnames, IPs, and service records. What security misconfiguration enabled this attack?",
+    opts:[
+      {l:"A", t:"The organization used DNSSEC, which inadvertently exposes all zone records to public queries"},
+      {l:"B", t:"The DNS server was misconfigured to allow unrestricted zone transfers (AXFR) to any requesting host, instead of restricting to authorized secondary nameservers only"},
+      {l:"C", t:"The attacker had already compromised an internal machine and used it as a pivot point to the DNS server"},
+      {l:"D", t:"The organization failed to deploy a Web Application Firewall in front of their DNS infrastructure"}
+    ]},
+  { id:29, sec:null, topic:"WHOIS", diff:"medium", type:"single",
+    text:"A WHOIS lookup provides various details about a domain. Which of the following types of information would a WHOIS lookup NOT directly provide?",
+    opts:[
+      {l:"A", t:"Domain registrar name and date of registration"},
+      {l:"B", t:"Technical and administrative contact details for the domain"},
+      {l:"C", t:"Domain expiration date and name server records"},
+      {l:"D", t:"A real-time list of all open ports currently active on the target's servers"}
+    ]},
+  { id:30, sec:null, topic:"DNS Tools", diff:"medium", type:"single",
+    text:"DNSRecon is a reconnaissance tool. What is its primary function during the DNS footprinting phase?",
+    opts:[
+      {l:"A", t:"Cracking captured WPA/WPA2 wireless handshakes using dictionary attacks"},
+      {l:"B", t:"Performing comprehensive DNS enumeration including record queries, zone transfer attempts, and reverse DNS lookups"},
+      {l:"C", t:"Intercepting and analyzing DNS traffic using man-in-the-middle positioning"},
+      {l:"D", t:"Mapping complete network topologies through automated traceroute analysis"}
+    ]},
+
+  /* ── SECTION 6: Network Scanning & Host Discovery ── */
+  { id:31, sec:"Network Scanning & Host Discovery", topic:"Scanning Concepts", diff:"easy", type:"single",
+    text:"Network scanning, as applied in ethical hacking, is best defined as:",
+    opts:[
+      {l:"A", t:"The act of intercepting and decrypting encrypted communications between two hosts"},
+      {l:"B", t:"A set of procedures for identifying live hosts, open ports, and running services within a network"},
+      {l:"C", t:"A technique for bypassing perimeter firewalls through protocol tunneling"},
+      {l:"D", t:"The extraction of plaintext credentials from raw network packet captures"}
+    ]},
+  { id:32, sec:null, topic:"TCP Three-Way Handshake", diff:"medium", type:"single",
+    text:"What is the correct sequence of TCP flags exchanged during a standard three-way handshake?",
+    opts:[
+      {l:"A", t:"SYN → ACK → SYN-ACK"},
+      {l:"B", t:"SYN → SYN-ACK → ACK"},
+      {l:"C", t:"ACK → SYN → RST"},
+      {l:"D", t:"SYN → FIN → ACK"}
+    ]},
+  { id:33, sec:null, topic:"TCP Flags", diff:"hard", type:"single",
+    text:"During an Nmap scan, a targeted port responds with a RST-ACK packet. What does this response indicate about that port's state?",
+    opts:[
+      {l:"A", t:"The port is open and a service is actively accepting incoming connections"},
+      {l:"B", t:"The port is filtered — a firewall dropped the probe without sending any reply"},
+      {l:"C", t:"The port is closed — no service is listening, and the operating system is actively refusing the connection"},
+      {l:"D", t:"The port is in a half-open state, pending completion of the TCP handshake"}
+    ]},
+  { id:34, sec:null, topic:"Nmap Commands", diff:"medium", type:"single",
+    text:"Which Nmap command performs a SYN scan (also called a stealth or half-open scan)?",
+    opts:[
+      {l:"A", t:"nmap -sU <target>"},
+      {l:"B", t:"nmap -sT <target>"},
+      {l:"C", t:"nmap -sS <target>"},
+      {l:"D", t:"nmap -sN <target>"}
+    ]},
+  { id:35, sec:null, topic:"Nmap Commands", diff:"hard", type:"single",
+    text:"An analyst runs 'nmap -sV -O 10.0.0.5' against a host. What additional information does the -sV -O flag combination attempt to retrieve, beyond a standard port scan?",
+    opts:[
+      {l:"A", t:"All live hosts currently active on the 10.0.0.0/24 subnet"},
+      {l:"B", t:"Service version banners on open ports, and an estimated fingerprint of the target's operating system"},
+      {l:"C", t:"All UDP ports and their associated services on the target host"},
+      {l:"D", t:"CVE identifiers and CVSS scores for each discovered open port"}
+    ]},
+  { id:36, sec:null, topic:"Nmap / Zenmap", diff:"medium", type:"single",
+    text:"Zenmap is best described as:",
+    opts:[
+      {l:"A", t:"A standalone vulnerability scanner that correlates Nmap output with Metasploit exploits"},
+      {l:"B", t:"A command-line packet analyzer that replaces Nmap on Windows systems"},
+      {l:"C", t:"The official graphical user interface (GUI) for Nmap, providing visual scan profiles and network topology maps"},
+      {l:"D", t:"A network traffic capture and analysis tool comparable to Wireshark"}
+    ]},
+  { id:37, sec:null, topic:"Port Security — Scenario", diff:"hard", type:"single",
+    text:"SCENARIO: System A has 3 open ports. System B has 15 open ports. After a vulnerability scan, System A is found to be MORE critically at risk than System B. What principle does this scenario demonstrate?",
+    opts:[
+      {l:"A", t:"The vulnerability scanner is generating false positives and must be recalibrated"},
+      {l:"B", t:"The total number of open ports alone does not determine vulnerability level — the specific services, versions, and configurations on those ports are what truly matter"},
+      {l:"C", t:"System B must have a firewall silently filtering its ports, making them appear open but actually protected"},
+      {l:"D", t:"This scenario is impossible; fewer open ports always equals a smaller attack surface and lower risk"}
+    ]},
+  { id:38, sec:null, topic:"TCP Flags", diff:"medium", type:"single",
+    text:"In a TCP connection, the FIN flag serves what specific purpose?",
+    opts:[
+      {l:"A", t:"It synchronizes initial sequence numbers to begin establishing a new connection"},
+      {l:"B", t:"It immediately resets a corrupted or unexpected connection"},
+      {l:"C", t:"It acknowledges receipt of previously transmitted data"},
+      {l:"D", t:"It signals that the sender has finished transmitting data and is initiating a graceful connection teardown"}
+    ]},
+
+  /* ── SECTION 7: Enumeration Techniques ── */
+  { id:39, sec:"Enumeration Techniques", topic:"Enumeration", diff:"easy", type:"single",
+    text:"In the ethical hacking methodology, enumeration is best defined as:",
+    opts:[
+      {l:"A", t:"The passive collection of publicly available intelligence through search engines and social media"},
+      {l:"B", t:"The active process of extracting specific details such as usernames, network shares, routing tables, and service banners directly from a target system"},
+      {l:"C", t:"The phase in which discovered vulnerabilities are actively exploited to gain unauthorized access"},
+      {l:"D", t:"The final documentation and report writing phase following a completed penetration test"}
+    ]},
+  { id:40, sec:null, topic:"Enumeration Techniques", diff:"medium", type:"multi",
+    text:"Which of the following are recognized enumeration techniques? (Select ALL that apply)",
+    opts:[
+      {l:"A", t:"DNS zone transfer to gather internal hostnames and IP address mappings"},
+      {l:"B", t:"SNMP community string extraction to query network device configurations"},
+      {l:"C", t:"NetBIOS enumeration using the Nmap scripting engine to discover shared network resources"},
+      {l:"D", t:"Google dorking to locate cached versions of publicly accessible web pages"}
+    ]},
+  { id:41, sec:null, topic:"Methodology — Scenario", diff:"hard", type:"single",
+    text:"SCENARIO: A junior penetration tester, wanting to save time, skips footprinting and reconnaissance entirely and proceeds directly to scanning the target network. What is the PRIMARY risk of bypassing the established methodology?",
+    opts:[
+      {l:"A", t:"The Nmap tool requires prior footprinting data files as input parameters to function"},
+      {l:"B", t:"Without contextual intelligence from reconnaissance, the tester lacks critical knowledge about the target's scope, infrastructure, and environment — leading to incomplete, misdirected, or inaccurate findings"},
+      {l:"C", t:"Scanning a target without prior footprinting is classified as a criminal offense in all cybercrime laws"},
+      {l:"D", t:"The scan will automatically and immediately alert the target's security operations center"}
+    ]},
+  { id:42, sec:null, topic:"Enumeration — IPC$", diff:"medium", type:"single",
+    text:"During NetBIOS enumeration of a Windows network, an attacker gains access to the IPC$ share. What is IPC$ and why is it significant to an attacker?",
+    opts:[
+      {l:"A", t:"An encrypted file archive containing backup copies of all user credentials on the domain"},
+      {l:"B", t:"An inter-process communication share that enables null session connections, which can be used to probe administrative shares, enumerate users and groups, and potentially gain further network footing"},
+      {l:"C", t:"A hidden recovery partition containing the operating system's core configuration files"},
+      {l:"D", t:"The domain controller's primary Kerberos authentication ticket-granting database"}
+    ]},
+
+  /* ── SECTION 8: Vulnerability Management Lifecycle ── */
+  { id:43, sec:"Vulnerability Management Lifecycle", topic:"VM Lifecycle", diff:"easy", type:"single",
+    text:"According to the Vulnerability Management Lifecycle, what must an organization complete FIRST before any vulnerability scanning begins?",
+    opts:[
+      {l:"A", t:"Vulnerability Scan — immediately identify all exposed weaknesses in the live environment"},
+      {l:"B", t:"Risk Assessment — determine likelihood and impact ratings for all potential threats"},
+      {l:"C", t:"Pre-Assessment Phase — identify assets, define policies and scope, and establish a system baseline"},
+      {l:"D", t:"Remediation — apply patches based on current vendor security advisories"}
+    ]},
+  { id:44, sec:null, topic:"VM Lifecycle", diff:"medium", type:"single",
+    text:"During which specific phase of the Vulnerability Management Lifecycle are identified vulnerabilities actively patched, mitigated, or otherwise resolved?",
+    opts:[
+      {l:"A", t:"Verification Phase"},
+      {l:"B", t:"Monitoring Phase"},
+      {l:"C", t:"Vulnerability Analysis Phase"},
+      {l:"D", t:"Remediation Phase"}
+    ]},
+  { id:45, sec:null, topic:"VM Lifecycle", diff:"hard", type:"single",
+    text:"Your team has fully completed the Remediation Phase and applied all identified security patches. According to the Vulnerability Management Lifecycle, what is the correct immediate next step?",
+    opts:[
+      {l:"A", t:"Immediately initiate a new vulnerability scan to catch emerging threats before they mature"},
+      {l:"B", t:"Return to the Pre-Assessment Phase to redefine asset inventory and rebuild security baselines from scratch"},
+      {l:"C", t:"Proceed to the Verification Phase — actively confirming that each remediation was effective and the vulnerabilities are fully resolved"},
+      {l:"D", t:"Conduct a fresh Risk Assessment to reprioritize all vulnerabilities that were deferred from the last cycle"}
+    ]},
+  { id:46, sec:null, topic:"VM Lifecycle — Phases", diff:"medium", type:"multi",
+    text:"Which of the following steps fall within the POST-ASSESSMENT Phase of the Vulnerability Management Lifecycle? (Select ALL that apply)",
+    opts:[
+      {l:"A", t:"Risk Assessment"},
+      {l:"B", t:"Remediation"},
+      {l:"C", t:"Vulnerability Scan"},
+      {l:"D", t:"Verification"}
+    ]},
+  { id:47, sec:null, topic:"VM Pre-Assessment", diff:"hard", type:"multi",
+    text:"The Pre-Assessment Phase of the Vulnerability Management Lifecycle involves which of the following activities? (Select ALL that apply)",
+    opts:[
+      {l:"A", t:"Defining organizational policies, standards, and the scope of the vulnerability assessment"},
+      {l:"B", t:"Identifying and prioritizing critical assets based on their business value and operational criticality"},
+      {l:"C", t:"Actively exploiting discovered vulnerabilities to confirm their real-world severity and exploitability"},
+      {l:"D", t:"Documenting approved ports, services, installed software, and baseline system configurations for each asset"}
+    ]},
+  { id:48, sec:null, topic:"VM Purpose", diff:"medium", type:"single",
+    text:"The primary strategic objective of implementing a Vulnerability Management program in an organization is to:",
+    opts:[
+      {l:"A", t:"Guarantee the complete elimination of all software vulnerabilities through continuous automated patching cycles"},
+      {l:"B", t:"Systematically identify, assess, and remediate security weaknesses before they can be exploited, thereby continuously reducing the organization's overall risk exposure"},
+      {l:"C", t:"Replace traditional security tools such as firewalls, antivirus, and intrusion detection systems with a single unified program"},
+      {l:"D", t:"Fulfill mandatory compliance requirements under GDPR and PCI DSS without necessarily improving the actual security posture"}
+    ]},
+
+  /* ── SECTION 9: Tool Methodology & Applied Knowledge ── */
+  { id:49, sec:"Tool Methodology & Applied Knowledge", topic:"Tool Philosophy — Scenario", diff:"hard", type:"single",
+    text:"SCENARIO: After running DNSRecon against a target, a student receives output showing multiple A, MX, NS, and TXT records. The student stares at the results and says 'I ran the tool — now what?' As their instructor, what is the MOST important lesson to reinforce at this moment?",
+    opts:[
+      {l:"A", t:"The student must memorize every DNS record type in detail before being permitted to use any reconnaissance tools"},
+      {l:"B", t:"The student should switch to a simpler tool that automatically interprets and summarizes results in plain language"},
+      {l:"C", t:"Executing a tool is only half the skill — understanding WHY the tool is used, WHAT its output means, and HOW that output informs the next phase of the methodology is what separates a capable security professional from someone blindly running commands"},
+      {l:"D", t:"The student should focus exclusively on A records since other DNS record types are rarely relevant in penetration testing"}
+    ]},
+  { id:50, sec:null, topic:"Methodology Integration — Scenario", diff:"hard", type:"single",
+    text:"SCENARIO: You have completed thorough footprinting on a target. You know their IP ranges, key subdomains, employee email format (firstname.lastname@targetcorp.com), and that several servers run Apache Tomcat 9.0. According to the ethical hacking methodology, what is the MOST appropriate NEXT step?",
+    opts:[
+      {l:"A", t:"Immediately search for and deploy known Apache Tomcat exploits against the identified servers"},
+      {l:"B", t:"Launch spear-phishing campaigns using the harvested employee email format and role information"},
+      {l:"C", t:"Proceed to the network scanning phase — use Nmap to enumerate live hosts, confirm open ports, and verify running service versions across the identified IP range"},
+      {l:"D", t:"Perform DNS zone transfer enumeration to fully map all internal records before initiating any active scanning"}
+    ]}
+];
+
+/* ════════════════════════════
+   STATE
+════════════════════════════ */
+let studentName = "";
+let timerInterval = null;
+let timeLeft = 55 * 60;
+let timeStarted = null;
+let submitted = false;
+const answers = {};
+
+/* ════════════════════════════
+   MATRIX
+════════════════════════════ */
+(function() {
+  const bg = document.getElementById("matrixBg");
+  const chars = "01アイウカキクサシスタチツNABCDE10xF";
+  const cols = Math.floor(window.innerWidth / 22);
+  for (let i = 0; i < cols; i++) {
+    const d = document.createElement("div");
+    d.className = "mcol";
+    d.style.left = (i * 22) + "px";
+    d.style.animationDuration = (Math.random() * 12 + 7) + "s";
+    d.style.animationDelay = (-Math.random() * 18) + "s";
+    let s = "";
+    for (let j = 0; j < 45; j++) s += chars[Math.floor(Math.random() * chars.length)] + "\n";
+    d.textContent = s;
+    bg.appendChild(d);
+  }
+})();
+
+/* ════════════════════════════
+   LANDING
+════════════════════════════ */
+const nameInput = document.getElementById("sname");
+const btnStart  = document.getElementById("btnStart");
+nameInput.addEventListener("input", () => {
+  btnStart.disabled = nameInput.value.trim().length < 2;
+});
+
+function startExam() {
+  studentName = nameInput.value.trim();
+  document.getElementById("nameDisplay").textContent = studentName;
+  show("quiz");
+  buildQuiz();
+  startTimer();
+}
+
+/* ════════════════════════════
+   BUILD QUIZ
+════════════════════════════ */
+function buildQuiz() {
+  const body = document.getElementById("qbody");
+  body.innerHTML = "";
+  let lastSec = null;
+
+  QS.forEach(q => {
+    if (q.sec && q.sec !== lastSec) {
+      lastSec = q.sec;
+      const d = document.createElement("div");
+      d.className = "sec-div";
+      d.textContent = "// " + q.sec;
+      body.appendChild(d);
+    }
+
+    const diffC = {easy:"#69f0ae",medium:"#ffab00",hard:"#ff5252"};
+    const itype = q.type === "multi" ? "checkbox" : "radio";
+
+    const optHtml = q.opts.map(o => `
+      <li class="opt" onclick="tap(event,${q.id},'${o.l}','${q.type}')">
+        <input type="${itype}" name="q${q.id}" id="q${q.id}_${o.l}" value="${o.l}" onchange="record(${q.id},'${q.type}')">
+        <span class="opt-letter">${o.l}.</span>
+        <span class="opt-text">${o.t}</span>
+      </li>`).join("");
+
+    const card = document.createElement("div");
+    card.className = "qcard";
+    card.id = "qc" + q.id;
+    card.innerHTML = `
+      <div class="qnum">Q${q.id} / 50</div>
+      <div class="qbodyc">
+        <div class="qtags">
+          <span class="qtag qtag-t">${q.topic}</span>
+          ${q.type==="multi"?'<span class="qtag qtag-m">MULTI-SELECT</span>':""}
+          <span class="qtag qtag-t" style="border-color:${diffC[q.diff]};color:${diffC[q.diff]};background:${diffC[q.diff]}18">${q.diff}</span>
+        </div>
+        <div class="qtext">${q.text}</div>
+        ${q.type==="multi"?'<div class="qhint">⚠ Select ALL correct options</div>':""}
+      </div>
+      <ul class="opts">${optHtml}</ul>`;
+    body.appendChild(card);
+  });
+}
+
+function tap(e, qid, letter, type) {
+  if (e.target.tagName === "INPUT") return;
+  const inp = document.getElementById(`q${qid}_${letter}`);
+  if (type === "single") {
+    document.querySelectorAll(`input[name="q${qid}"]`).forEach(i => i.checked = false);
+    inp.checked = true;
+  } else {
+    inp.checked = !inp.checked;
+  }
+  record(qid, type);
+}
+
+function record(qid, type) {
+  if (type === "single") {
+    const c = document.querySelector(`input[name="q${qid}"]:checked`);
+    answers[qid] = c ? c.value : null;
+  } else {
+    const cs = [...document.querySelectorAll(`input[name="q${qid}"]:checked`)].map(i => i.value);
+    answers[qid] = cs.length ? cs : null;
+  }
+  const card = document.getElementById("qc" + qid);
+  if (answers[qid]) card.classList.add("done");
+  else card.classList.remove("done");
+  updateCount();
+}
+
+function updateCount() {
+  const n = Object.values(answers).filter(v => v && !(Array.isArray(v) && v.length === 0)).length;
+  document.getElementById("aCount").textContent = n;
+}
+
+/* ════════════════════════════
+   TIMER
+════════════════════════════ */
+function startTimer() {
+  timeStarted = Date.now();
+  const total = timeLeft;
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    const m = String(Math.floor(timeLeft / 60)).padStart(2,"0");
+    const s = String(timeLeft % 60).padStart(2,"0");
+    const el = document.getElementById("timerVal");
+    el.textContent = `${m}:${s}`;
+    const pb = document.getElementById("pbar");
+    pb.style.width = ((timeLeft / total) * 100) + "%";
+    if (timeLeft <= 300) {
+      el.className = "crit";
+      pb.style.background = "var(--red)";
+    } else if (timeLeft <= 600) {
+      el.className = "warn";
+      pb.style.background = "var(--amber)";
+    }
+    if (timeLeft <= 0) { clearInterval(timerInterval); finish(true); }
+  }, 1000);
+}
+
+/* ════════════════════════════
+   SUBMIT FLOW
+════════════════════════════ */
+function confirmSub() {
+  const done = Object.values(answers).filter(v => v && !(Array.isArray(v) && v.length===0)).length;
+  const left = 50 - done;
+  document.getElementById("mtext").innerHTML =
+    `You have answered <strong style="color:var(--green)">${done}</strong> of 50 questions.<br>` +
+    (left > 0 ? `<span style="color:var(--amber)">${left} unanswered question(s) will be marked incorrect.</span><br><br>` : "<br>") +
+    "Are you sure you want to submit? This cannot be undone.";
+  document.getElementById("modal").classList.add("on");
+}
+
+function closeModal() { document.getElementById("modal").classList.remove("on"); }
+
+function doSubmit() {
+  closeModal();
+  if (submitted) return;
+  submitted = true;
+  clearInterval(timerInterval);
+  finish(false);
+}
+
+/* ════════════════════════════
+   SCORING
+════════════════════════════ */
+function score() {
+  let ok = 0, bad = 0, skip = 0;
+  const rev = [];
+  QS.forEach(q => {
+    const key = AK[String(q.id)];
+    const given = answers[q.id];
+    let correct = false;
+    const unanswered = !given || (Array.isArray(given) && given.length === 0);
+    if (unanswered) { skip++; }
+    else if (Array.isArray(key)) {
+      correct = [...given].sort().join(",") === [...key].sort().join(",");
+      correct ? ok++ : bad++;
+    } else {
+      correct = given === key;
+      correct ? ok++ : bad++;
+    }
+    rev.push({ q, correct, given, key, unanswered });
+  });
+  return { ok, bad, skip, rev };
+}
+
+/* ════════════════════════════
+   SHOW RESULTS
+════════════════════════════ */
+function finish(timedOut) {
+  show("results");
+  const elapsed = Math.floor((Date.now() - timeStarted) / 1000);
+  const em = String(Math.floor(elapsed/60)).padStart(2,"0");
+  const es = String(elapsed%60).padStart(2,"0");
+  const tStr = timedOut ? "55:00 (expired)" : `${em}:${es}`;
+
+  const { ok, bad, skip, rev } = score();
+  const pct = Math.round((ok / 50) * 100);
+  const pass = pct >= 60;
+
+  document.getElementById("verdictEl").textContent = pass ? "PASSED" : "FAILED";
+  document.getElementById("verdictEl").className = "verdict " + (pass ? "pass" : "fail");
+  document.getElementById("rname").textContent = studentName + (timedOut ? " — Time Expired" : "");
+
+  const rn = document.getElementById("ringNum");
+  rn.textContent = ok; rn.className = "ring-num " + (pass ? "pass" : "fail");
+
+  const rf = document.getElementById("ringFg");
+  rf.className = "sr-fg " + (pass ? "pass" : "fail");
+  setTimeout(() => { rf.style.strokeDashoffset = 439.82 - (pct/100)*439.82; }, 200);
+
+  const sp = document.getElementById("sPct");
+  sp.textContent = pct + "%"; sp.className = "stat-v " + (pass ? "sv-pass" : "sv-fail");
+  document.getElementById("sOk").textContent = ok;
+  document.getElementById("sBad").textContent = bad;
+  document.getElementById("sSkip").textContent = skip;
+  document.getElementById("sTime").textContent = tStr;
+
+  // Review grid
+  const grid = document.getElementById("revGrid");
+  grid.innerHTML = "";
+  rev.forEach(({ q, correct, given, key, unanswered }) => {
+    const item = document.createElement("div");
+    item.className = "rev-item " + (correct ? "ok" : "bad");
+    const dKey = Array.isArray(key) ? key.join(", ") : key;
+    const dGiven = unanswered ? "—" : (Array.isArray(given) ? given.join(", ") : given);
+    item.innerHTML = `
+      <div class="rev-icon">${correct ? "✓" : "✗"}</div>
+      <div>
+        <div class="rev-q">Q${q.id}: ${correct ? "Correct" : `Yours: ${dGiven} | Answer: ${dKey}`}</div>
+        <div class="rev-topic">${q.topic}</div>
+      </div>`;
+    grid.appendChild(item);
+  });
+
+  // store result data globally for PDF download
+  window._resultData = { ok, bad, skip, pct, pass, tStr, rev };
+}
+
+/* ════════════════════════════
+   UTIL
+════════════════════════════ */
+function show(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+/* ════════════════════════════
+   PDF DOWNLOAD
+════════════════════════════ */
+function downloadPDF() {
+  const btn = document.getElementById("btnDl");
+  const note = document.getElementById("dlNote");
+  btn.disabled = true;
+  btn.textContent = "Generating...";
+  note.className = "dl-note";
+  note.textContent = "";
+
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+    const W = 210, margin = 16;
+    let y = 0;
+
+    const { ok, bad, skip, pct, pass, tStr, rev } = window._resultData;
+    const now = new Date();
+    const dateStr = now.toLocaleDateString("en-GB", { day:"2-digit", month:"long", year:"numeric" });
+    const timeStr = now.toLocaleTimeString("en-GB", { hour:"2-digit", minute:"2-digit" });
+
+    // ── Header band ──
+    doc.setFillColor(6, 10, 6);
+    doc.rect(0, 0, W, 40, "F");
+    doc.setFillColor(0, 230, 118);
+    doc.rect(0, 38, W, 2, "F");
+
+    doc.setTextColor(0, 230, 118);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(18);
+    doc.text("ETHICAL HACKING ASSESSMENT", margin, 14);
+
+    doc.setFontSize(9);
+    doc.setTextColor(74, 124, 89);
+    doc.text("Instructor: " + INSTRUCTOR_NAME, margin, 22);
+    doc.text("Submitted: " + dateStr + " at " + timeStr, margin, 28);
+
+    const verdictColor = pass ? [0,230,118] : [255,23,68];
+    doc.setTextColor(...verdictColor);
+    doc.setFontSize(22);
+    doc.text(pass ? "PASSED" : "FAILED", W - margin, 22, { align: "right" });
+
+    y = 50;
+
+    // ── Summary box ──
+    doc.setFillColor(13, 22, 13);
+    doc.setDrawColor(27, 94, 32);
+    doc.roundedRect(margin, y, W - margin*2, 44, 2, 2, "FD");
+
+    doc.setTextColor(200, 230, 201);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10);
+
+    const cols = [
+      { label: "Student",    val: studentName },
+      { label: "Score",      val: ok + " / 50" },
+      { label: "Percentage", val: pct + "%" },
+      { label: "Correct",    val: String(ok) },
+      { label: "Incorrect",  val: String(bad) },
+      { label: "Skipped",    val: String(skip) },
+      { label: "Time Used",  val: tStr },
+      { label: "Pass Mark",  val: "60%" },
+    ];
+
+    const cellW = (W - margin*2) / 4;
+    cols.forEach((c, i) => {
+      const col = i % 4;
+      const row = Math.floor(i / 4);
+      const cx = margin + col * cellW + 5;
+      const cy = y + 9 + row * 18;
+
+      doc.setTextColor(74, 124, 89);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(7.5);
+      doc.text(c.label.toUpperCase(), cx, cy);
+
+      const isScore = c.label === "Score" || c.label === "Percentage";
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+      if (isScore) doc.setTextColor(...verdictColor);
+      else doc.setTextColor(200, 230, 201);
+      doc.text(c.val, cx, cy + 6);
+    });
+
+    y += 54;
+
+    // ── Performance bar ──
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8.5);
+    doc.setTextColor(74, 124, 89);
+    doc.text("PERFORMANCE", margin, y);
+    y += 4;
+
+    const barW = W - margin*2;
+    doc.setFillColor(17, 26, 17);
+    doc.roundedRect(margin, y, barW, 7, 1, 1, "F");
+    const fillW = (ok / 50) * barW;
+    doc.setFillColor(...verdictColor);
+    doc.roundedRect(margin, y, fillW, 7, 1, 1, "F");
+    y += 12;
+
+    // ── Section breakdown ──
+    const sections = {};
+    rev.forEach(r => {
+      const s = r.q.sec || "_none";
+      if (!sections[s]) sections[s] = { total: 0, correct: 0 };
+      sections[s].total++;
+      if (r.correct) sections[s].correct++;
+    });
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8.5);
+    doc.setTextColor(74, 124, 89);
+    doc.text("SECTION BREAKDOWN", margin, y);
+    y += 5;
+
+    const secEntries = Object.entries(sections).filter(([k]) => k !== "_none");
+    const sColW = (W - margin*2) / 2;
+    secEntries.forEach(([ name, { total, correct } ], i) => {
+      const col = i % 2, row = Math.floor(i / 2);
+      const sx = margin + col * sColW;
+      const sy = y + row * 14;
+
+      if (sy + 14 > 270) return; // page overflow guard
+
+      doc.setFillColor(13, 22, 13);
+      doc.setDrawColor(27, 94, 32);
+      doc.roundedRect(sx, sy, sColW - 3, 12, 1, 1, "FD");
+
+      const pctS = Math.round((correct / total) * 100);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(7);
+      doc.setTextColor(200, 230, 201);
+      const shortName = name.length > 32 ? name.slice(0, 30) + "..." : name;
+      doc.text(shortName, sx + 3, sy + 5);
+
+      doc.setFontSize(7.5);
+      const sc = pctS >= 60 ? [0,230,118] : [255,171,0];
+      doc.setTextColor(...sc);
+      doc.text(`${correct}/${total}  (${pctS}%)`, sx + 3, sy + 9.5);
+    });
+
+    const secRows = Math.ceil(secEntries.length / 2);
+    y += secRows * 14 + 6;
+
+    // ── Question-by-question review ──
+    if (y > 250) { doc.addPage(); y = 16; }
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8.5);
+    doc.setTextColor(74, 124, 89);
+    doc.text("QUESTION-BY-QUESTION REVIEW", margin, y);
+    y += 5;
+
+    rev.forEach(({ q, correct, given, key, unanswered }) => {
+      if (y > 274) { doc.addPage(); y = 16; }
+
+      const rowH = 9;
+      const dKey   = Array.isArray(key)   ? key.join(", ")   : key;
+      const dGiven = unanswered ? "—" : (Array.isArray(given) ? given.join(", ") : given);
+
+      // row bg
+      doc.setFillColor(correct ? 13 : 20, correct ? 22 : 10, correct ? 13 : 10);
+      doc.setDrawColor(correct ? 0 : 80, correct ? 60 : 0, correct ? 0 : 0);
+      doc.roundedRect(margin, y, W - margin*2, rowH, 1, 1, "FD");
+
+      // status badge
+      doc.setFillColor(...(correct ? [0,230,118] : [255,23,68]));
+      doc.rect(margin, y, 3, rowH, "F");
+
+      // Q number
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(7);
+      doc.setTextColor(correct ? 0 : 255, correct ? 230 : 100, correct ? 118 : 68);
+      doc.text(`Q${q.id}`, margin + 6, y + 5.8);
+
+      // topic
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(74, 124, 89);
+      doc.text(q.topic, margin + 16, y + 5.8);
+
+      // result
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(correct ? 0 : 255, correct ? 230 : 80, correct ? 118 : 50);
+      const resultText = correct ? "Correct" : `Yours: ${dGiven}   Correct: ${dKey}`;
+      doc.text(resultText, W - margin - 2, y + 5.8, { align: "right" });
+
+      y += rowH + 1.5;
+    });
+
+    // ── Footer ──
+    const pageCount = doc.getNumberOfPages();
+    for (let p = 1; p <= pageCount; p++) {
+      doc.setPage(p);
+      doc.setFillColor(6, 10, 6);
+      doc.rect(0, 288, W, 9, "F");
+      doc.setFontSize(7);
+      doc.setTextColor(74, 124, 89);
+      doc.text("Ethical Hacking Assessment  |  " + INSTRUCTOR_NAME, margin, 294);
+      doc.text(`Page ${p} of ${pageCount}`, W - margin, 294, { align: "right" });
+    }
+
+    // ── Save ──
+    const fname = studentName.replace(/\s+/g, "_") + "_EH_Assessment_Result.pdf";
+    doc.save(fname);
+
+    btn.disabled = false;
+    btn.textContent = "⬇ DOWNLOAD REPORT PDF";
+    note.className = "dl-note ok";
+    note.textContent = "✓ Report downloaded. Send the PDF file to your instructor.";
+  } catch(e) {
+    console.error(e);
+    btn.disabled = false;
+    btn.textContent = "⬇ DOWNLOAD REPORT PDF";
+    note.className = "dl-note err";
+    note.textContent = "⚠ Download failed. Try taking a screenshot of this page instead.";
+  }
+}
+</script>
+</body>
+</html>
